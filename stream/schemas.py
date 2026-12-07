@@ -25,19 +25,18 @@ ANSWER_SCHEMA = {
     "additionalProperties": False,
     "properties": {
         "vacancy_id": {"type": "integer"},
-        # unknown только у сервиса на регулярках: модель обязана выбрать один из четырёх
+        # unknown - в тексте нет ни одного слова о грейде (вариант на ключевых словах из карточки)
         "grade": {"enum": [*GRADES, "unknown"]},
         "work_format": {"enum": list(FORMATS)},
         "model": {"type": "string"},
         "answered_at": {"type": "string", "format": "date-time"},
-        # свои поля: уверенность модели и сколько кусков описания прочитано
-        "grade_confidence": {"type": "number"},
-        "format_confidence": {"type": "number"},
-        "chunks": {"type": "integer"},
+        # свои поля: по каким словам принято решение и где они нашлись, чтобы ответ можно было проверить
+        "grade_evidence": {"type": "string"},
+        "format_evidence": {"type": "string"},
     },
 }
 
-_TYPES = {"integer": int, "string": str, "number": (int, float)}
+_TYPES = {"integer": int, "string": str}
 
 
 def validate(message: dict, schema: dict) -> dict:

@@ -1,11 +1,10 @@
 [project]
 name = "stream"
 version = "0.1.0"
-description = "ДЗ7: потоковый конвейер Kafka -> decision model -> Iceberg, вариант 8 (Frontend)"
+description = "ДЗ7: потоковый конвейер Kafka -> модель на ключевых словах -> Iceberg, вариант 8 (Frontend)"
 requires-python = ">=3.11,<3.12"
 dependencies = [
     "confluent-kafka==2.16.2",
-    "httpx==0.29.0",
     "pyiceberg[pyarrow,sql-sqlite]==0.12.0",
     "pyarrow==19.0.1",
     "pandas==2.2.3",

@@ -4,8 +4,7 @@ x-app: &app
   working_dir: /app
   environment:
     KAFKA_BOOTSTRAP: kafka:9092
-    OLLAMA_URL: http://ollama:11434
-    MODEL: ${MODEL:-d3:4b}
+    PAUSE_S: ${PAUSE_S:-1.5}
     WAREHOUSE: /work/warehouse
   volumes:
     - ./stream:/app/stream:ro
@@ -39,23 +38,6 @@ services:
       retries: 20
     mem_limit: 1g
 
-  ollama:
-    image: ollama/ollama:0.40.21
-    volumes:
-      - ollama-models:/root/.ollama
-    deploy:
-      resources:
-        reservations:
-          devices:
-            - driver: nvidia
-              count: all
-              capabilities: [gpu]
-    healthcheck:
-      test: ["CMD", "ollama", "list"]
-      interval: 5s
-      timeout: 10s
-      retries: 20
-
   producer:
     <<: *app
     command: python -m stream.producer
@@ -67,13 +49,9 @@ services:
     command: python -m stream.decision
     depends_on:
       kafka: {condition: service_healthy}
-      ollama: {condition: service_healthy}
 
   sink:
     <<: *app
     command: python -m stream.sink
     depends_on:
       kafka: {condition: service_healthy}
-
-volumes:
-  ollama-models:

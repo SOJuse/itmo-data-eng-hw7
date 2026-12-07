@@ -5,8 +5,6 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 KAFKA_BOOTSTRAP = os.environ.get("KAFKA_BOOTSTRAP", "localhost:9092")
-OLLAMA_URL = os.environ.get("OLLAMA_URL", "http://localhost:11434")
-MODEL = os.environ.get("MODEL", "d3:4b")
 WAREHOUSE = Path(os.environ.get("WAREHOUSE", "../dz6/warehouse")).resolve()
 
 TOPIC_VACANCIES = "vacancies"
