@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Лаг групп каждые 5 с из kafka-consumer-groups.sh, как в карточке: колонка LAG
-# Запускается в фоне из run_all.sh, пишет в logs/lag.log
+# Запускается в фоне из run_all.sh, пишет в logs/06_lag.log
 set -u
+export MSYS_NO_PATHCONV=1
 cd "$(dirname "$0")/.."
 while true; do
   for group in decision-service iceberg-sink; do
