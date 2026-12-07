@@ -52,3 +52,4 @@ kill $MONITOR
 docker compose logs --no-color --no-log-prefix decision > logs/05_decision.log
 docker compose logs --no-color --no-log-prefix sink > logs/08_sink.log
 run producer python -m stream.check | tee logs/09_check.log
+run producer python -m stream.metrics | tee logs/10_metrics.log

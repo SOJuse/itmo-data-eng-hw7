@@ -9,6 +9,7 @@ x-app: &app
   volumes:
     - ./stream:/app/stream:ro
     - ./results:/app/results
+    - ./logs:/app/logs
     - ${LAKEHOUSE_DIR:-../dz6/warehouse}:/work/warehouse
   mem_limit: 1g
 
