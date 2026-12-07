@@ -1,0 +1,112 @@
+{
+  "exact": {
+    "grade_known": 72,
+    "grade_fits_experience": 66,
+    "format_known": 67,
+    "remote_reference": 56,
+    "remote_found": 7,
+    "said_remote": 13,
+    "said_remote_and_schedule_remote": 4,
+    "grades": {
+      "unknown": 78,
+      "senior": 25,
+      "middle": 34,
+      "lead": 3,
+      "junior": 10
+    },
+    "formats": {
+      "офис": 40,
+      "удалённо": 13,
+      "не указано": 83,
+      "гибрид": 14
+    }
+  },
+  "stems": {
+    "grade_known": 89,
+    "grade_fits_experience": 77,
+    "format_known": 132,
+    "remote_reference": 56,
+    "remote_found": 51,
+    "said_remote": 36,
+    "said_remote_and_schedule_remote": 27,
+    "grades": {
+      "unknown": 61,
+      "senior": 32,
+      "middle": 33,
+      "lead": 10,
+      "junior": 14
+    },
+    "formats": {
+      "гибрид": 70,
+      "удалённо": 36,
+      "офис": 26,
+      "не указано": 18
+    }
+  },
+  "stems_title_first": {
+    "grade_known": 89,
+    "grade_fits_experience": 79,
+    "format_known": 132,
+    "remote_reference": 56,
+    "remote_found": 51,
+    "said_remote": 36,
+    "said_remote_and_schedule_remote": 27,
+    "grades": {
+      "unknown": 61,
+      "senior": 33,
+      "middle": 34,
+      "lead": 8,
+      "junior": 14
+    },
+    "formats": {
+      "гибрид": 70,
+      "удалённо": 36,
+      "офис": 26,
+      "не указано": 18
+    }
+  },
+  "stems_title_first_negation": {
+    "grade_known": 89,
+    "grade_fits_experience": 79,
+    "format_known": 132,
+    "remote_reference": 56,
+    "remote_found": 51,
+    "said_remote": 36,
+    "said_remote_and_schedule_remote": 27,
+    "grades": {
+      "unknown": 61,
+      "senior": 33,
+      "middle": 34,
+      "lead": 8,
+      "junior": 14
+    },
+    "formats": {
+      "гибрид": 65,
+      "удалённо": 36,
+      "офис": 31,
+      "не указано": 18
+    }
+  },
+  "final": {
+    "grade_known": 79,
+    "grade_fits_experience": 73,
+    "format_known": 132,
+    "remote_reference": 56,
+    "remote_found": 51,
+    "said_remote": 36,
+    "said_remote_and_schedule_remote": 27,
+    "grades": {
+      "unknown": 71,
+      "senior": 28,
+      "middle": 35,
+      "lead": 4,
+      "junior": 12
+    },
+    "formats": {
+      "гибрид": 65,
+      "удалённо": 36,
+      "офис": 31,
+      "не указано": 18
+    }
+  }
+}

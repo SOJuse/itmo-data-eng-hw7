@@ -1,0 +1,4 @@
+2026-12-07T15:08:45 committed offset 77, docker compose kill decision
+2026-12-07T15:08:48 killed, committed offset 77
+2026-12-07T15:10:51 after 120 s committed offset 77, docker compose up -d decision
+2026-12-07T15:12:55 decision-service and iceberg-sink at offset 150

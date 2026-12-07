@@ -1,0 +1,7 @@
+2026-12-07T15:06:42 prepare INFO silver snapshot 3282533963051641804
+2026-12-07T15:06:42 prepare INFO silver rows 6707
+2026-12-07T15:06:42 prepare INFO with description 6707
+2026-12-07T15:06:42 prepare INFO unique descriptions 5397 (dropped 1310)
+2026-12-07T15:06:42 prepare INFO batch 150 vacancies, published 2024-09-12 .. 2024-09-14
+2026-12-07T15:06:42 prepare INFO description length: median 1795, max 4570, over 3000 chars 9
+2026-12-07T15:06:42 prepare INFO written results/batch.jsonl

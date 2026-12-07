@@ -1,0 +1,8 @@
+2026-12-07T15:13:01 check INFO sent 150, rows in stream.vacancy_answers 150
+2026-12-07T15:13:01 check INFO duplicates by vacancy_id 0, missing 0, not from batch 0
+2026-12-07T15:13:01 check INFO snapshots 51
+2026-12-07T15:13:01 check INFO answered 2026-12-07 15:06:52 .. 2026-12-07 15:12:44, 5.87 min, 25.4 vacancies/min
+2026-12-07T15:13:01 check INFO grade: unknown 71, middle 35, senior 28, junior 12, lead 4
+2026-12-07T15:13:01 check INFO work_format: гибрид 65, удалённо 36, офис 31, не указано 18
+2026-12-07T15:13:01 check INFO model: regex-keywords-v1 150
+2026-12-07T15:13:01 check INFO exported results/answers.csv

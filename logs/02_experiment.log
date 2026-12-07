@@ -1,0 +1,13 @@
+2026-12-07T15:06:44 experiment INFO batch 150, experience: {'От 3 до 6 лет': 66, 'От 1 года до 3 лет': 68, 'Более 6 лет': 10, 'Нет опыта': 6}
+2026-12-07T15:06:44 experiment INFO schedule: {'Полный день': 91, 'Удаленная работа': 56, 'Гибкий график': 3}
+2026-12-07T15:06:44 experiment INFO exact: grade known 72/150, fits experience 66/72; format known 67/150; remote by schedule 56, found 7; said remote 13, of them schedule remote 4
+2026-12-07T15:06:44 experiment INFO exact grades {'unknown': 78, 'senior': 25, 'middle': 34, 'lead': 3, 'junior': 10}, formats {'офис': 40, 'удалённо': 13, 'не указано': 83, 'гибрид': 14}
+2026-12-07T15:06:44 experiment INFO stems: grade known 89/150, fits experience 77/89; format known 132/150; remote by schedule 56, found 51; said remote 36, of them schedule remote 27
+2026-12-07T15:06:44 experiment INFO stems grades {'unknown': 61, 'senior': 32, 'middle': 33, 'lead': 10, 'junior': 14}, formats {'гибрид': 70, 'удалённо': 36, 'офис': 26, 'не указано': 18}
+2026-12-07T15:06:44 experiment INFO stems_title_first: grade known 89/150, fits experience 79/89; format known 132/150; remote by schedule 56, found 51; said remote 36, of them schedule remote 27
+2026-12-07T15:06:44 experiment INFO stems_title_first grades {'unknown': 61, 'senior': 33, 'middle': 34, 'lead': 8, 'junior': 14}, formats {'гибрид': 70, 'удалённо': 36, 'офис': 26, 'не указано': 18}
+2026-12-07T15:06:44 experiment INFO stems_title_first_negation: grade known 89/150, fits experience 79/89; format known 132/150; remote by schedule 56, found 51; said remote 36, of them schedule remote 27
+2026-12-07T15:06:44 experiment INFO stems_title_first_negation grades {'unknown': 61, 'senior': 33, 'middle': 34, 'lead': 8, 'junior': 14}, formats {'гибрид': 65, 'удалённо': 36, 'офис': 31, 'не указано': 18}
+2026-12-07T15:06:44 experiment INFO final: grade known 79/150, fits experience 73/79; format known 132/150; remote by schedule 56, found 51; said remote 36, of them schedule remote 27
+2026-12-07T15:06:44 experiment INFO final grades {'unknown': 71, 'senior': 28, 'middle': 35, 'lead': 4, 'junior': 12}, formats {'гибрид': 65, 'удалённо': 36, 'офис': 31, 'не указано': 18}
+2026-12-07T15:06:44 experiment INFO written results/experiment_variants.json
