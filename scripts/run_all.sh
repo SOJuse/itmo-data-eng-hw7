@@ -8,7 +8,7 @@ cd "$(dirname "$0")/.."
 mkdir -p logs results
 KILL_AT="${KILL_AT:-75}"
 STOPPED_S="${STOPPED_S:-120}"
-ts() { TZ=Europe/Moscow date +%Y-%m-%dT%H:%M:%S; }
+ts() { TZ=MSK-3 date +%Y-%m-%dT%H:%M:%S; }
 offset() {
   docker compose exec -T kafka /opt/kafka/bin/kafka-consumer-groups.sh --bootstrap-server kafka:9092 \
     --describe --group "$1" 2>/dev/null | awk -v g="$1" '$1==g {print $4 == "-" ? 0 : $4; exit}'
@@ -34,8 +34,10 @@ trap 'kill $MONITOR 2>/dev/null || true' EXIT
 run producer | tee logs/04_producer.log
 
 until [ "$(offset decision-service)" -ge "$KILL_AT" ] 2>/dev/null; do sleep 0.5; done
-echo "$(ts) docker compose kill decision, committed offset $(offset decision-service)" | tee logs/07_failover.log
+echo "$(ts) committed offset $(offset decision-service), docker compose kill decision" | tee logs/07_failover.log
 docker compose kill decision
+# вакансия, которую сервис успел закончить, пока шла команда kill, уже закоммичена - смотрим offset после остановки
+echo "$(ts) killed, committed offset $(offset decision-service)" | tee -a logs/07_failover.log
 sleep "$STOPPED_S"
 echo "$(ts) after ${STOPPED_S} s committed offset $(offset decision-service), docker compose up -d decision" \
   | tee -a logs/07_failover.log
