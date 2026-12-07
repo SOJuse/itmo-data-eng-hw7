@@ -1,4 +1,4 @@
-"""Сервис 2: вакансия из vacancies -> модель на ключевых словах -> ответ в answers
+"""Сервис 2: вакансия из vacancies -> decision model в Ollama (или ключевые слова) -> ответ в answers
 
 Offset коммитится только после того, как брокер подтвердил ответ: упадёт сервис раньше - группа
 перечитает эту вакансию, а не потеряет её. Повторный ответ отсеивает приёмник
@@ -8,19 +8,21 @@ import os
 import signal
 import time
 
+import httpx
 from confluent_kafka import Consumer, Producer
 
-from stream import regex_model
+from stream import model, regex_model
 from stream.config import (
-    GROUP_DECISION, KAFKA_BOOTSTRAP, TOPIC_ANSWERS, TOPIC_VACANCIES, now_iso, setup_logging,
+    GROUP_DECISION, KAFKA_BOOTSTRAP, MODEL, TOPIC_ANSWERS, TOPIC_VACANCIES, now_iso, setup_logging,
 )
 from stream.schemas import ANSWER_SCHEMA, VACANCY_SCHEMA, validate
 
 log = setup_logging("decision")
 
+USE_REGEX = MODEL == "regex"
+MODEL_NAME = "regex-keywords-v1" if USE_REGEX else MODEL
 # у регулярок ответ мгновенный, пауза по карточке нужна, чтобы был виден лаг и было что прервать
-PAUSE_S = float(os.environ.get("PAUSE_S", "1.5"))
-MODEL_NAME = "regex-keywords-v1"
+PAUSE_S = float(os.environ.get("PAUSE_S", "1.5")) if USE_REGEX else 0.0
 
 
 def main() -> None:
@@ -31,6 +33,7 @@ def main() -> None:
         "enable.auto.commit": False,
     })
     producer = Producer({"bootstrap.servers": KAFKA_BOOTSTRAP, "acks": "all", "enable.idempotence": True})
+    client = httpx.Client()
 
     stop = False
 
@@ -56,8 +59,11 @@ def main() -> None:
             continue
         vacancy = validate(json.loads(msg.value()), VACANCY_SCHEMA)
         started = time.monotonic()
-        result = regex_model.decide(vacancy["name"], vacancy["description"])
-        time.sleep(PAUSE_S)
+        if USE_REGEX:
+            result = regex_model.decide(vacancy["name"], vacancy["description"])
+            time.sleep(PAUSE_S)
+        else:
+            result = model.decide(client, vacancy["name"], vacancy["description"])
         answer = {"vacancy_id": vacancy["vacancy_id"], "model": MODEL_NAME, "answered_at": now_iso(), **result}
         answer = validate(answer, ANSWER_SCHEMA)
         producer.produce(TOPIC_ANSWERS, key=str(answer["vacancy_id"]),

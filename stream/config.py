@@ -5,6 +5,10 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 KAFKA_BOOTSTRAP = os.environ.get("KAFKA_BOOTSTRAP", "localhost:9092")
+# Ollama запущена на самой машине (Windows, видеокарта), контейнеры ходят к ней через host.docker.internal
+OLLAMA_URL = os.environ.get("OLLAMA_URL", "http://localhost:11434")
+# regex - запасной вариант на ключевых словах, остальное - имя decision model в Ollama
+MODEL = os.environ.get("MODEL", "laya:322m-multilingual-bf16")
 WAREHOUSE = Path(os.environ.get("WAREHOUSE", "../dz6/warehouse")).resolve()
 
 TOPIC_VACANCIES = "vacancies"

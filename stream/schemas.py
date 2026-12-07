@@ -30,13 +30,16 @@ ANSWER_SCHEMA = {
         "work_format": {"enum": list(FORMATS)},
         "model": {"type": "string"},
         "answered_at": {"type": "string", "format": "date-time"},
-        # свои поля: по каким словам принято решение и где они нашлись, чтобы ответ можно было проверить
+        # свои поля: у модели - уверенность и число кусков описания, у регулярок - найденные слова
+        "grade_confidence": {"type": "number"},
+        "format_confidence": {"type": "number"},
+        "chunks": {"type": "integer"},
         "grade_evidence": {"type": "string"},
         "format_evidence": {"type": "string"},
     },
 }
 
-_TYPES = {"integer": int, "string": str}
+_TYPES = {"integer": int, "string": str, "number": (int, float)}
 
 
 def validate(message: dict, schema: dict) -> dict:

@@ -1,7 +1,7 @@
 """Каталог ДЗ6: тот же SQLite и тот же warehouse, таблица ответов ложится рядом с silver и gold"""
 from pyiceberg.catalog.sql import SqlCatalog
 from pyiceberg.schema import Schema
-from pyiceberg.types import LongType, NestedField, StringType
+from pyiceberg.types import DoubleType, IntegerType, LongType, NestedField, StringType
 
 from stream.config import ANSWERS_TABLE, WAREHOUSE
 
@@ -11,8 +11,11 @@ ANSWERS_SCHEMA = Schema(
     NestedField(3, "work_format", StringType(), required=False),
     NestedField(4, "model", StringType(), required=False),
     NestedField(5, "answered_at", StringType(), required=False),
-    NestedField(6, "grade_evidence", StringType(), required=False),
-    NestedField(7, "format_evidence", StringType(), required=False),
+    NestedField(6, "grade_confidence", DoubleType(), required=False),
+    NestedField(7, "format_confidence", DoubleType(), required=False),
+    NestedField(8, "chunks", IntegerType(), required=False),
+    NestedField(9, "grade_evidence", StringType(), required=False),
+    NestedField(10, "format_evidence", StringType(), required=False),
 )
 
 
