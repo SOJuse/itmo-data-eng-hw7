@@ -1,0 +1,79 @@
+x-app: &app
+  build: .
+  image: dz7-stream:local
+  working_dir: /app
+  environment:
+    KAFKA_BOOTSTRAP: kafka:9092
+    OLLAMA_URL: http://ollama:11434
+    MODEL: ${MODEL:-d3:4b}
+    WAREHOUSE: /work/warehouse
+  volumes:
+    - ./stream:/app/stream:ro
+    - ./results:/app/results
+    - ${LAKEHOUSE_DIR:-../dz6/warehouse}:/work/warehouse
+  mem_limit: 1g
+
+services:
+  kafka:
+    image: apache/kafka:4.3.2
+    hostname: kafka
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      # топики создаём сами, со схемой и числом партиций, а не первым продюсером
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+      KAFKA_HEAP_OPTS: -Xmx512m -Xms512m
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server kafka:9092 > /dev/null 2>&1"]
+      interval: 5s
+      timeout: 10s
+      retries: 20
+    mem_limit: 1g
+
+  ollama:
+    image: ollama/ollama:0.40.21
+    volumes:
+      - ollama-models:/root/.ollama
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 5s
+      timeout: 10s
+      retries: 20
+
+  producer:
+    <<: *app
+    command: python -m stream.producer
+    depends_on:
+      kafka: {condition: service_healthy}
+
+  decision:
+    <<: *app
+    command: python -m stream.decision
+    depends_on:
+      kafka: {condition: service_healthy}
+      ollama: {condition: service_healthy}
+
+  sink:
+    <<: *app
+    command: python -m stream.sink
+    depends_on:
+      kafka: {condition: service_healthy}
+
+volumes:
+  ollama-models:
