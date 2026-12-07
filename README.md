@@ -47,6 +47,7 @@ docker compose run --rm producer python -m stream.metrics     # скорость
 | `stream/sink.py` | сервис 3, группа `iceberg-sink`, пачками в Iceberg, коммит offset после записи, отсев повторов по vacancy_id |
 | `stream/check.py` | итоговая проверка и выгрузка таблицы |
 | `stream/experiment.py` | сравнение вариантов словарей с полями hh «опыт» и «график» |
+| `stream/metrics.py` | скорость без остановки и с ней, лаг обеих групп, «Kafka минус Iceberg» по журналам |
 | `scripts/lag_monitor.sh` | `kafka-consumer-groups.sh --describe` для обеих групп |
 
 ## Решения
