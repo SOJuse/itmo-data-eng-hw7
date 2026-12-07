@@ -4,3 +4,6 @@ __pycache__/
 data/
 # каталог ДЗ6 подключается снаружи, в репозиторий не кладём
 warehouse/
+
+# докачка Ollama, к сдаче не относится
+scripts/download_status.ps1
