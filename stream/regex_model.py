@@ -1,11 +1,12 @@
 """Модель на ключевых словах: грейд и формат работы из названия и описания вакансии
 
 Лемматизатора нет: падежи и рода ловим основами слов («младш» - младший, младшего, младшая),
-синонимы и англицизмы перечислены явно. Варианты нужны для эксперимента с текстом (stream.experiment)
+синонимы и англицизмы перечислены явно. Варианты - шаги эксперимента с текстом (stream.experiment)
 """
 import re
 
 GRADE_ORDER = ("lead", "senior", "middle", "junior")
+ROLE = r"(?:\s+\w+)?\s+(?:разработчик\w*|программист\w*|инженер\w*|frontend\w*|фронтенд\w*)"
 
 # точные слова из карточки, без морфологии и синонимов - отправная точка эксперимента
 EXACT_GRADES = {g: rf"\b{g}\b" for g in GRADE_ORDER}
@@ -17,60 +18,77 @@ STEM_GRADES = {
     "middle": r"\b(?:middle|mid\b|мидл\w*|миддл\w*)",
     "junior": r"\b(?:junior|jr\b|intern\b|trainee|джун\w*|младш\w*|стаж[её]р\w*|начинающ\w*)",
 }
+# в описании «ведущих компаний», «работа с тимлидом» - не про того, кого ищут:
+# русские слова считаем только рядом с должностью, а лида - только по названию вакансии
+STRICT_BODY_GRADES = {
+    "senior": rf"\b(?:senior|сеньор\w*|синьор\w*|(?:старш|ведущ)\w*{ROLE})",
+    "middle": r"\b(?:middle|мидл\w*|миддл\w*)",
+    "junior": rf"\b(?:junior|intern\b|trainee|джун\w*|стаж[её]р\w*|(?:младш|начинающ)\w*{ROLE})",
+}
 STEM_FORMATS = {
-    "гибрид": r"\b(?:гибрид\w*|hybrid|частично\s+удал[её]н\w*|совмещ\w*\s+офис\w*)",
+    "гибрид": r"\b(?:гибрид\w*|hybrid|частично\s+удал[её]н\w*|совмещ\w*\s+офис\w*|из\s+дома\s+несколько\s+дней)",
     "удалённо": r"\b(?:удал[её]н\w*|remote|дистанц\w*|из\s+дома|в\s+любой\s+точке)",
     "офис": r"\b(?:офис\w*|office|on-?site)",
 }
+# «работа в офисе, не удалённый формат», «удалённый формат не рассматриваем» - слово есть, удалёнки нет
+NEGATED_REMOTE = re.compile(
+    r"\bне\s+(?:\w+\s+)?(?:удал[её]н\w*|remote)"
+    r"|(?:удал[её]н\w*|remote)(?:\s+\w+){0,2}\s+не\s+(?:рассматрива\w*|предусм\w*|возмож\w*)"
+)
 
 VARIANTS = {
-    # имя варианта: (словари, грейд сначала в названии)
-    "exact": (EXACT_GRADES, EXACT_FORMATS, False),
-    "stems": (STEM_GRADES, STEM_FORMATS, False),
-    "stems_title_first": (STEM_GRADES, STEM_FORMATS, True),
+    "exact": dict(title=EXACT_GRADES, body=EXACT_GRADES, formats=EXACT_FORMATS, title_first=False, negation=False),
+    "stems": dict(title=STEM_GRADES, body=STEM_GRADES, formats=STEM_FORMATS, title_first=False, negation=False),
+    "stems_title_first": dict(title=STEM_GRADES, body=STEM_GRADES, formats=STEM_FORMATS,
+                              title_first=True, negation=False),
+    "stems_title_first_negation": dict(title=STEM_GRADES, body=STEM_GRADES, formats=STEM_FORMATS,
+                                       title_first=True, negation=True),
+    "final": dict(title=STEM_GRADES, body=STRICT_BODY_GRADES, formats=STEM_FORMATS, title_first=True, negation=True),
 }
-DEFAULT_VARIANT = "stems_title_first"
+DEFAULT_VARIANT = "final"
 
 
 def _compile(patterns: dict[str, str]) -> dict[str, re.Pattern]:
     return {k: re.compile(v) for k, v in patterns.items()}
 
 
-COMPILED = {name: (_compile(g), _compile(f), title_first) for name, (g, f, title_first) in VARIANTS.items()}
+COMPILED = {
+    name: {**v, "title": _compile(v["title"]), "body": _compile(v["body"]), "formats": _compile(v["formats"])}
+    for name, v in VARIANTS.items()
+}
 
 
 def _grade(text: str, patterns: dict[str, re.Pattern]) -> tuple[str, str] | None:
-    hits = {g: p.findall(text) for g, p in patterns.items()}
+    hits = {g: [m.group(0) for m in p.finditer(text)] for g, p in patterns.items()}
     hits = {g: words for g, words in hits.items() if words}
     if not hits:
         return None
-    # чаще упомянутый грейд, при равенстве - старший: «junior и middle» в описании обычно про рост
+    # чаще упомянутый грейд, при равенстве - старший: «Middle/Senior» в названии - вилка, берём верх
     best = max(hits, key=lambda g: (len(hits[g]), -GRADE_ORDER.index(g)))
     return best, hits[best][0]
 
 
 def decide(name: str, description: str, variant: str = DEFAULT_VARIANT) -> dict:
-    grades, formats, title_first = COMPILED[variant]
+    v = COMPILED[variant]
     title, body = name.lower(), description.lower()
 
-    if title_first and (found := _grade(title, grades)):
+    if v["title_first"] and (found := _grade(title, v["title"])):
         grade, grade_evidence = found[0], f"название: {found[1]}"
-    elif found := _grade(f"{title}\n{body}", grades):
+    elif found := _grade(f"{title}\n{body}", v["body"]):
         grade, grade_evidence = found[0], f"текст: {found[1]}"
     else:
         grade, grade_evidence = "unknown", ""
 
     text = f"{title}\n{body}"
-    matches = {f: m.group(0) for f, p in formats.items() if (m := p.search(text))}
-    # «офис или удалёнка на выбор» - тоже гибрид для нашей задачи: сотрудник бывает и там, и там
-    if "гибрид" in matches:
-        work_format = "гибрид"
-    elif "удалённо" in matches and "офис" in matches:
+    if v["negation"]:
+        text = NEGATED_REMOTE.sub(" ", text)
+    matches = {f: m.group(0) for f, p in v["formats"].items() if (m := p.search(text))}
+    # «офис или удалёнка на выбор» - для нас тоже гибрид: сотрудник бывает и там, и там
+    if "гибрид" in matches or {"удалённо", "офис"} <= set(matches):
         work_format = "гибрид"
     elif matches:
         work_format = next(iter(matches))
     else:
         work_format = "не указано"
-    format_evidence = ", ".join(matches.values())
     return {"grade": grade, "work_format": work_format,
-            "grade_evidence": grade_evidence, "format_evidence": format_evidence}
+            "grade_evidence": grade_evidence, "format_evidence": ", ".join(matches.values())}
