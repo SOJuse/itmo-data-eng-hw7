@@ -22,17 +22,22 @@
 </head>
 <body>
 
-<h1>ДЗ7 - потоковая обработка: Kafka → модель → Iceberg</h1>
+<h1>ДЗ7 - потоковая обработка: Kafka → decision model → Iceberg</h1>
 <p class="meta">Ларкин Григорий, ИИИ-3-ИнжДан-1-5 (на портале 5-15), вариант 8 - Программист, разработчик Frontend<br>
-Прогон 07.12.2026 15:06-15:13 (МСК) одним <code>scripts/run_all.sh</code>, Windows 11, Docker Desktop: Kafka 4.3.2 в одном контейнере (KRaft), три сервиса на Python 3.11 (confluent-kafka 2.16.2, PyIceberg 0.12.0)<br>
+Прогон 14.12.2026 13:09-13:14 (МСК) одним <code>scripts/run_all.sh</code>, Windows 11, RTX 3090<br>
+Docker Desktop: Kafka 4.3.2 в одном контейнере (KRaft), три сервиса на Python 3.11 (confluent-kafka 2.16.2, PyIceberg 0.12.0)<br>
+Модель: <code>laya:322m-multilingual-bf16</code> в Ollama 0.40.21 на той же машине, на видеокарте<br>
 Код: <code>stream/</code>, журналы: <code>logs/</code>, таблица ответов: <code>results/answers.csv</code>, схемы сообщений: <code>results/schemas/</code><br>
+Прошлый прогон на ключевых словах для сравнения: <code>baseline/regex/</code><br>
 Выдержки из логов дословные, пропущенные строки обозначены «...»</p>
 
 <h2>0. Как устроено</h2>
 <pre>silver ДЗ6 --prepare--> results/batch.jsonl (150 вакансий)
                               |
                        Сервис 1 producer --> топик vacancies --> Сервис 2 decision (группа decision-service)
-                                                                        |  ключевые слова + пауза 1.5 с
+                                                                        |  HTTP /v1/systemone
+                                                                 Ollama на хосте, модель Laya
+                                                                        |
                        Iceberg stream.vacancy_answers <-- Сервис 3 sink <-- топик answers
                        (тот же каталог, что в ДЗ6)        (группа iceberg-sink)</pre>
 <table>
@@ -41,7 +46,8 @@
 <tr><td>этап 1</td><td><code>stream/prepare.py</code></td><td>батч из <code>silver.frontend_vacancies</code> ДЗ6</td></tr>
 <tr><td>этап 2</td><td><code>stream/topics.py</code>, <code>stream/schemas.py</code></td><td>топики <code>vacancies</code> и <code>answers</code>, JSON Schema, проверка каждого сообщения</td></tr>
 <tr><td>сервис 1</td><td><code>stream/producer.py</code></td><td>150 вакансий по одной, <code>acks=all</code>, идемпотентный продюсер</td></tr>
-<tr><td>сервис 2</td><td><code>stream/decision.py</code>, <code>regex_model.py</code></td><td>грейд и формат по ключевым словам, ответ в <code>answers</code>, коммит offset после подтверждения ответа</td></tr>
+<tr><td>сервис 2</td><td><code>stream/decision.py</code>, <code>stream/model.py</code></td><td>два вопроса к модели, ответ в <code>answers</code>, коммит offset после подтверждения ответа</td></tr>
+<tr><td>модель</td><td>Ollama на хосте</td><td>отдельно от сервиса, контейнеры ходят к ней по <code>host.docker.internal:11434</code></td></tr>
 <tr><td>сервис 3</td><td><code>stream/sink.py</code></td><td>ответы пачками в Iceberg, коммит offset после записи, повтор по vacancy_id не пишется</td></tr>
 <tr><td>этап 5</td><td><code>stream/check.py</code>, <code>stream/metrics.py</code></td><td>дубли и пропуски, выгрузка таблицы, скорость и лаг по журналам</td></tr>
 </table>
@@ -49,16 +55,25 @@
 <pre>reset INFO created ('stream', 'vacancy_answers') at file:///work/warehouse/stream/vacancy_answers</pre>
 
 <h2>1. Выбор модели</h2>
-<p>Сначала собирал базовый вариант с LLM: Ollama в Docker на RTX 3090 и decision model d3 (4B, запасной - 2B)<br>Под неё был написан сервис через API <code>/v1/systemone</code> с нарезкой описания на куски (коммит <code>57d5e07</code>)</p>
-<p>Запустить не получилось: у образа <code>ollama/ollama:0.40.21</code> один слой весит 3.3 ГБ, сама модель ещё 2.7-4.5 ГБ, а Docker Hub на моём подключении отдавал около 100 КБ/с: за полчаса скачалось 190 МБ слоя, вся загрузка заняла бы много часов<br>Kev отпала сразу: её основные теги собраны под Apple Silicon (MLX), а не под видеокарту NVIDIA</p>
-<p>Поэтому взял вариант из карточки для нехватки ресурсов - <b>сервис на регулярных выражениях</b>, имя модели в ответах <code>regex-keywords-v1</code> (<code>stream/regex_model.py</code>), код с Ollama убран (коммит <code>c622b0e</code>)</p>
+<p>Взял <b>Laya 0.3B multilingual</b> (<code>laya:322m-multilingual-bf16</code>, 658 МБ) - самую маленькую модель из списка карточки</p>
 <ul>
-<li><b>грейд:</b> junior, middle, senior, lead и русские синонимы (джун, мидл, сеньор, старший, ведущий, младший, стажёр, тимлид, техлид)<br>текст приводится к нижнему регистру, падежи и рода ловятся основами слов вместо лемматизации: <code>младш\w*</code> находит «младший», «младшего», «младшая»<br>ни одного слова - <code>unknown</code></li>
-<li><b>формат:</b> гибрид, удалённо (удалёнка, remote, дистанционно, из дома), офис<br>есть и офис, и удалёнка («в офисе или удалённо на выбор») - считаем гибридом, нет ни одного - «не указано»</li>
-<li><b>пауза 1.5 с на каждую вакансию</b> (<code>time.sleep</code> в сервисе модели, переменная <code>PAUSE_S</code>): без неё 150 вакансий проходят за доли секунды, и не видно ни лага, ни момента, чтобы остановить сервис</li>
-<li>этап с длинными вакансиями в этом варианте по карточке пропускается: регулярка читает текст целиком, а самое длинное описание в батче - 4 570 символов</li>
-<li>свои поля в ответе: <code>grade_evidence</code> и <code>format_evidence</code> - по какому слову и где принято решение, чтобы ответ можно было проверить глазами</li>
+<li><b>понимает русский:</b> описания вакансий на русском, а у Laya есть мультиязычная версия, остальные теги английские</li>
+<li><b>это decision model, а не генератор текста:</b> на каждый вопрос она выбирает один из заданных вариантов и отдаёт вероятность каждого. Ответ нечего разбирать, и модель не может ответить словом не из списка</li>
+<li><b>загрузка:</b> на моём подключении Docker Hub и реестр Ollama отдавали 50-650 КБ/с. Поэтому взял самую лёгкую модель из списка, Laya вместе с Ollama для Windows качались в фоне с докачкой</li>
+<li><b>Ollama на хосте, а не в Docker:</b> образ <code>ollama/ollama</code> ещё 3.3 ГБ, а нативная Ollama для Windows сразу видит видеокарту</li>
 </ul>
+<p>Вопросы задаются через API <code>/v1/systemone</code>, у каждого варианта своё описание:</p>
+<table>
+<tr><th>вопрос</th><th>варианты</th></tr>
+<tr><td>грейд специалиста</td><td>junior, middle, senior, lead</td></tr>
+<tr><td>формат работы</td><td>офис, гибрид, удалённо, не указано</td></tr>
+</table>
+<p>Чистое время модели на вакансию по журналу сервиса - 0.07-0.45 с с учётом двух проходов (целиком и по кускам, раздел 5)<br>
+С такой скоростью 150 вакансий прошли бы за 15 с, и не было бы ни лага, ни момента для остановки на 70-80-й вакансии. Поэтому в сервисе пауза 0.5 с на вакансию (<code>PAUSE_S</code>), в журнале время модели и полное время пишутся отдельно</p>
+<pre>decision INFO model laya:322m-multilingual-bf16, pause 0.5 s, group decision-service
+...
+decision INFO offset 0 vacancy 107276744 -> junior / офис, model 0.42 s, total 0.95 s</pre>
+<p>Прошлый вариант на ключевых словах (регулярки из карточки) остался как сравнение: <code>stream/regex_model.py</code>, его прогон - в <code>baseline/regex/</code></p>
 
 <h2>2. Этап 1. Подготовка данных</h2>
 <ul>
@@ -84,13 +99,15 @@ prepare INFO description length: median 1795, max 4570, over 3000 chars 9</pre>
 <table>
 <tr><th>топик vacancies</th><th>тип</th><th>топик answers</th><th>тип</th></tr>
 <tr><td>vacancy_id</td><td>int</td><td>vacancy_id</td><td>int</td></tr>
-<tr><td>name</td><td>string</td><td>grade</td><td>junior / middle / senior / lead / unknown</td></tr>
+<tr><td>name</td><td>string</td><td>grade</td><td>junior / middle / senior / lead (unknown - только у ключевых слов)</td></tr>
 <tr><td>description</td><td>string</td><td>work_format</td><td>офис / гибрид / удалённо / не указано</td></tr>
 <tr><td>sent_at</td><td>string, ISO 8601</td><td>model</td><td>string</td></tr>
 <tr><td></td><td></td><td>answered_at</td><td>string, ISO 8601</td></tr>
-<tr><td></td><td></td><td>grade_evidence, format_evidence</td><td>string, свои поля</td></tr>
+<tr><td></td><td></td><td>grade_confidence, format_confidence</td><td>number, свои поля: вероятность выбранного ответа</td></tr>
+<tr><td></td><td></td><td>chunks</td><td>int, своё поле: на сколько кусков разрезано описание</td></tr>
 </table>
-<p>Время в <code>sent_at</code> и <code>answered_at</code> - московское в формате из карточки, например <code>2026-12-07T15:06:52</code>. Ключ сообщения - <code>vacancy_id</code></p>
+<p>Время в <code>sent_at</code> и <code>answered_at</code> - московское в формате из карточки, например <code>2026-12-14T13:10:14</code>. Ключ сообщения - <code>vacancy_id</code><br>
+У варианта на ключевых словах свои поля <code>grade_evidence</code> и <code>format_evidence</code>, у модели они пустые</p>
 <pre>topics INFO created topic vacancies
 topics INFO created topic answers
 topics INFO topic vacancies partitions 1
@@ -99,105 +116,121 @@ topics INFO topic answers partitions 1</pre>
 <h2>4. Этап 3. Сервисы</h2>
 <ul>
 <li><b>отправитель:</b> читает батч и шлёт по одной вакансии<br><code>acks=all</code> - запись считается сделанной, когда брокер её подтвердил, <code>enable.idempotence</code> - повтор отправки внутри клиента не создаёт дубль</li>
-<li><b>сервис модели:</b> читает <code>vacancies</code> в группе <code>decision-service</code>, автокоммит выключен<br>порядок на каждой вакансии: ответ → отправка в <code>answers</code> → ждём подтверждения брокера → коммит offset<br>упадёт сервис до коммита - группа прочитает эту вакансию снова, вакансия не потеряется (at-least-once)</li>
+<li><b>сервис модели:</b> читает <code>vacancies</code> в группе <code>decision-service</code>, автокоммит выключен<br>на каждой вакансии: два вопроса к модели → ответ в <code>answers</code> → ждём подтверждения брокера → коммит offset<br>упадёт сервис до коммита - группа прочитает эту вакансию снова, вакансия не потеряется (at-least-once)</li>
 <li><b>приёмник:</b> читает <code>answers</code> в группе <code>iceberg-sink</code>, копит до 20 сообщений или 3 секунд и дописывает их в Iceberg одной транзакцией (<code>table.append</code>), только потом коммитит offset<br>на старте читает из таблицы уже записанные <code>vacancy_id</code> и повторный ответ не пишет - так at-least-once превращается в «ровно один ответ на вакансию» в таблице</li>
 <li>приёмник написан на обычном Python, не на Spark Structured Streaming: 150 строк, а каталог тот же PyIceberg, что в ДЗ6</li>
 </ul>
 
 <h2>5. Эксперименты с текстом</h2>
-<p>Правильных ответов в данных нет, но у hh есть поля «опыт» и «график»<br>это не грейд и не формат, поэтому сравнение грубое (<code>stream/experiment.py</code>):</p>
+<p>Совет карточки: маленькие модели невнимательно читают длинный текст, а формат работы часто в самом конце. Проверил на тех же вакансиях (<code>stream/experiment.py</code>):</p>
+<ul>
+<li><b>целиком:</b> всё описание одним запросом</li>
+<li><b>куски:</b> описание режется по 1 000 символов с нахлёстом 150, оба вопроса задаются по каждому куску<br>формат: если хоть один кусок ответил «гибрид» или «удалённо» - итог такой же, иначе «офис», если он был, иначе «не указано»<br>грейд: вероятности кусков усредняются с весом уверенности каждого куска</li>
+<li><b>смешанный:</b> грейд из целого описания, формат из кусков</li>
+</ul>
+<p>Правильных ответов в данных нет, но у hh есть поля «опыт» и «график». Это не грейд и не формат, поэтому сравнение грубое:</p>
 <ul>
 <li>грейд «подходит», если он в разумном диапазоне для опыта: «Нет опыта» - junior, «1-3 года» - junior или middle, «3-6 лет» - middle, senior или lead, «более 6 лет» - senior или lead</li>
-<li>удалёнка: найдена ли она у 56 вакансий с графиком «Удаленная работа», и сколько наших «удалённо» имеют такой график</li>
+<li>удалёнка: найдена ли она у вакансий с графиком «Удаленная работа», и сколько наших «удалённо» имеют такой график</li>
 </ul>
+<p>Сравнение на 132 длинных вакансиях из 150 (описание длиннее 1 000 символов, у коротких оба способа одинаковые):</p>
 <table>
-<tr><th>вариант</th><th>грейд найден</th><th>грейд подходит к опыту</th><th>формат найден</th><th>удалёнка из 56 найдена</th><th>сказали «удалённо» / из них график удалённый</th></tr>
-<tr><td>exact - только слова из карточки</td><td class="n">72 / 150</td><td class="n">66 / 72</td><td class="n">67 / 150</td><td class="n">7</td><td class="n">13 / 4</td></tr>
-<tr><td>stems - основы слов и синонимы</td><td class="n">89</td><td class="n">77 / 89</td><td class="n">132</td><td class="n">51</td><td class="n">36 / 27</td></tr>
-<tr><td>+ грейд сначала из названия</td><td class="n">89</td><td class="n">79 / 89</td><td class="n">132</td><td class="n">51</td><td class="n">36 / 27</td></tr>
-<tr><td>+ отрицания удалёнки</td><td class="n">89</td><td class="n">79 / 89</td><td class="n">132</td><td class="n">51</td><td class="n">36 / 27</td></tr>
-<tr><td><b>final</b> - + строгие слова в описании</td><td class="n">79</td><td class="n">73 / 79</td><td class="n">132</td><td class="n">51</td><td class="n">36 / 27</td></tr>
+<tr><th>способ</th><th>время</th><th>запросов</th><th>грейд подходит к опыту</th><th>формат указан</th><th>удалёнка из 48 найдена</th><th>сказали «удалённо» / из них график удалённый</th></tr>
+<tr><td>целиком</td><td class="n">6.9 с</td><td class="n">132</td><td class="n">99 / 132</td><td class="n">93 / 132</td><td class="n">13</td><td class="n">14 / 10</td></tr>
+<tr><td>куски</td><td class="n">10.8 с</td><td class="n">356</td><td class="n">99 / 132</td><td class="n">107 / 132</td><td class="n">20</td><td class="n">20 / 12</td></tr>
+<tr><td><b>смешанный</b> - в сервисе</td><td class="n"></td><td class="n"></td><td class="n">99 / 132</td><td class="n">107 / 132</td><td class="n">20</td><td class="n">20 / 12</td></tr>
 </table>
+<pre>experiment INFO model laya:322m-multilingual-bf16, chunk 1000 chars, long descriptions 132 of 150
+experiment INFO whole: 6.9 s for 132, chunks 132; grade fits experience 99/132; format known 93/132; remote by schedule 48, found 13; said remote 14, of them schedule remote 10
+experiment INFO whole grades {'junior': 34, 'middle': 42, 'lead': 23, 'senior': 33}, formats {'офис': 73, 'не указано': 39, 'удалённо': 14, 'гибрид': 6}
+experiment INFO chunks: 10.8 s for 132, chunks 356; grade fits experience 99/132; format known 107/132; remote by schedule 48, found 20; said remote 20, of them schedule remote 12
+experiment INFO chunks grades {'junior': 56, 'middle': 38, 'senior': 22, 'lead': 16}, formats {'офис': 62, 'удалённо': 20, 'не указано': 25, 'гибрид': 25}
+experiment INFO answers changed by chunking: 79 of 132
+experiment INFO mixed (grade whole, format chunks): grade fits experience 99/132; format known 107/132; remote by schedule 48, found 20; said remote 20, of them schedule remote 12</pre>
 <ul>
-<li><b>точные слова почти ничего не находят:</b> «удалённо» в форме наречия встречается редко, пишут «удалённая работа», «удалёнка», «удаленный формат»<br>основы слов подняли найденный формат с 67 до 132 вакансий, удалёнку - с 7 до 51 из 56</li>
-<li><b>название важнее описания:</b> в описании «junior и middle» часто про рост, а в названии - про найм<br>с грейдом из названия подходящих к опыту стало 79 вместо 77</li>
-<li><b>отрицания:</b> «работа в офисе, не удалённый формат», «удаленный формат работы не рассматриваем»<br>без обработки такие вакансии становились гибридом, с ней 5 вакансий из гибрида ушли в офис</li>
-<li><b>строгие слова в описании:</b> «ведущих компаний», «работать с тимлидом», «руководителем команды» давали senior и lead там, где ищут разработчика<br>в описании русские «старший», «ведущий», «младший» засчитываются только рядом с должностью, а lead - только по названию<br>найденных грейдов меньше (79 вместо 89), зато подходят к опыту 92% вместо 89%</li>
-<li><b>грейда нет у 71 вакансии из 150</b> - как и предупреждает карточка, больше чем в половине описаний слов о грейде напрямую нет</li>
-<li>9 вакансий мы назвали удалёнными, а в hh у них другой график, в основном «Полный день»<br>глазами в тексте: «полностью удаленная работа в распределенной команде», «работать надо будет удалённо» - здесь неточно поле hh: «Полный день» говорит о режиме дня, а не о месте работы</li>
+<li><b>нарезка помогла формату:</b> формат указан у 107 вакансий вместо 93, удалёнка найдена у 20 из 48 вместо 13. На кусках модель видит строчку «формат работы: гибрид» в конце, а в целом тексте её перебивает начало про компанию</li>
+<li><b>грейду нарезка мешает:</b> число подходящих к опыту то же, 99, но ответы съехали к junior (34 → 56). Кусок про условия работы о грейде ничего не знает и тянет усреднение вниз. Поэтому в сервисе смешанный способ: грейд по всему описанию, формат по кускам</li>
+<li>нарезка поменяла ответ у 79 вакансий из 132 и заняла в полтора раза больше времени (10.8 с против 6.9 с на 132 вакансии)</li>
+<li><b>ключевые слова находят удалёнку лучше модели:</b> лучший вариант регулярок из прошлого прогона нашёл её у 51 из 56 вакансий с удалённым графиком на всём батче, модель - у 20 из 48 на длинных. Слова «удалёнка», «remote», «дистанционно» однозначны, а маленькая модель на длинном тексте чаще отвечает «офис». Зато модель всегда даёт грейд, а у регулярок грейда нет у 71 вакансии из 150</li>
 </ul>
-<p>Нарезку на куски из карточки здесь не проверял: она нужна маленьким LLM, которые невнимательно читают длинный текст, а регулярка просматривает описание целиком</p>
+<pre>experiment INFO final: grade known 79/150, fits experience 73/79; format known 132/150; remote by schedule 56, found 51; said remote 36, of them schedule remote 27</pre>
 
 <h2>6. Метрики</h2>
 <p>Лаг снимал каждые 5 с командой из карточки (<code>scripts/lag_monitor.sh</code>, вызов <code>kafka-consumer-groups.sh --describe</code> занимает ещё несколько секунд, поэтому точки идут примерно раз в 10 с), обе группы<br>скорость - по времени ответов в журнале сервиса модели (<code>stream/metrics.py</code>)</p>
 <pre>metrics INFO processed 150 messages, offsets 0..149, repeated offsets 0
-metrics INFO service starts 2, segments [77, 73]
-metrics INFO wall time 352 s, 25.4 vacancies/min including the stop
-metrics INFO working time 223 s, 39.8 vacancies/min without the stop
-metrics INFO decision-service lag: 36 samples, max 144, mean 70.9, last 0
-metrics INFO iceberg-sink lag: 36 samples, max 2, mean 0.7, last 0
-metrics INFO sink appends 51, rows per append max 3
-metrics INFO kafka minus iceberg: max 148 at 2026-12-07T15:06:58, 0 at the end</pre>
+metrics INFO service starts 2, segments [82, 68]
+metrics INFO wall time 230 s, 38.9 vacancies/min including the stop
+metrics INFO working time 101 s, 87.9 vacancies/min without the stop
+metrics INFO decision-service lag: 22 samples, max 135, mean 65.9, last 0
+metrics INFO iceberg-sink lag: 22 samples, max 4, mean 0.8, last 0
+metrics INFO sink appends 30, rows per append max 6
+metrics INFO kafka minus iceberg: max 139 at 2026-12-14T13:10:21, 0 at the end</pre>
 <table>
 <tr><th>метрика</th><th>значение</th><th>почему так</th></tr>
-<tr><td>скорость без остановки</td><td class="n">39.8 вакансии/мин</td><td>упирается в паузу 1.5 с: потолок 40 в минуту</td></tr>
-<tr><td>скорость за весь прогон</td><td class="n">25.4 вакансии/мин</td><td>сюда входят 2 минуты, когда сервис модели был остановлен</td></tr>
-<tr><td>лаг decision-service, максимум</td><td class="n">144</td><td>отправитель выложил все 150 вакансий за секунду, а сервис модели читает по одной</td></tr>
-<tr><td>лаг decision-service в остановке</td><td class="n">73</td><td>не меняется 2 минуты: группа никого не читает, offset стоит на 77</td></tr>
-<tr><td>лаг iceberg-sink, максимум</td><td class="n">2</td><td>приёмник пишет пачку раз в 3 с, ответы приходят раз в 1.5 с</td></tr>
-<tr><td>Kafka минус Iceberg, максимум</td><td class="n">148</td><td>в начале прогона: в топике 150 вакансий, в таблице ещё 2</td></tr>
+<tr><td>скорость без остановки</td><td class="n">87.9 вакансии/мин</td><td>пауза 0.5 с плюс 0.07-0.45 с модели на вакансию, без паузы было бы в несколько раз быстрее</td></tr>
+<tr><td>скорость за весь прогон</td><td class="n">38.9 вакансии/мин</td><td>сюда входят 2 минуты, когда сервис модели был остановлен</td></tr>
+<tr><td>лаг decision-service, максимум</td><td class="n">135</td><td>отправитель выложил все 150 вакансий за секунду, а сервис модели читает по одной</td></tr>
+<tr><td>лаг decision-service в остановке</td><td class="n">68</td><td>не меняется 2 минуты: группа никого не читает, offset стоит на 82</td></tr>
+<tr><td>лаг iceberg-sink, максимум</td><td class="n">4</td><td>приёмник пишет пачку раз в 3 с, ответы приходят чаще</td></tr>
+<tr><td>Kafka минус Iceberg, максимум</td><td class="n">139</td><td>в начале прогона: в топике 150 вакансий, в таблице ещё 11</td></tr>
 </table>
-<pre>2026-12-07T15:06:58 decision-service topic vacancies current 6 end 150 lag 144
-2026-12-07T15:07:01 iceberg-sink topic answers current 8 end 8 lag 0
-2026-12-07T15:07:09 decision-service topic vacancies current 13 end 150 lag 137
+<pre>2026-12-14T13:10:21 decision-service topic vacancies current 15 end 150 lag 135
+2026-12-14T13:10:24 iceberg-sink topic answers current 16 end 19 lag 3
+2026-12-14T13:10:32 decision-service topic vacancies current 31 end 150 lag 119
 ...
-2026-12-07T15:12:53 decision-service topic vacancies current 150 end 150 lag 0
-2026-12-07T15:12:55 iceberg-sink topic answers current 150 end 150 lag 0</pre>
+2026-12-14T13:11:17 decision-service topic vacancies current 82 end 150 lag 68
+2026-12-14T13:11:28 decision-service topic vacancies current 82 end 150 lag 68
+...
+2026-12-14T13:14:09 decision-service topic vacancies current 150 end 150 lag 0
+2026-12-14T13:14:12 iceberg-sink topic answers current 150 end 150 lag 0</pre>
 
 <h2>7. Тест на отказоустойчивость</h2>
-<p>Скрипт ждёт, пока группа <code>decision-service</code> закоммитит 75-ю вакансию, и убивает сервис модели <code>docker compose kill</code> (SIGKILL, без корректного завершения), через 2 минуты запускает снова</p>
-<pre>2026-12-07T15:08:45 committed offset 77, docker compose kill decision
-2026-12-07T15:08:48 killed, committed offset 77
-2026-12-07T15:10:51 after 120 s committed offset 77, docker compose up -d decision
-2026-12-07T15:12:55 decision-service and iceberg-sink at offset 150</pre>
-<pre>2026-12-07T15:08:45 decision INFO offset 75 vacancy 94929769 -> unknown / гибрид, 1.50 s
-2026-12-07T15:08:47 decision INFO offset 76 vacancy 91332710 -> senior / гибрид, 1.50 s
-2026-12-07T15:10:55 decision INFO model regex-keywords-v1, pause 1.5 s, group decision-service
-2026-12-07T15:10:55 decision INFO assigned vacancies[0], committed offset 77
-2026-12-07T15:10:56 decision INFO offset 77 vacancy 85987377 -> senior / гибрид, 1.50 s</pre>
+<p>Скрипт ждёт, пока группа <code>decision-service</code> закоммитит 72-ю вакансию, и убивает сервис модели <code>docker compose kill</code> (SIGKILL, без корректного завершения), через 2 минуты запускает снова<br>
+Offset скрипт смотрит через <code>docker exec</code> раз в пару секунд, поэтому сервис успел дойти до 80-й. В первом прогоне с порогом 75 он доходил до 87, после этого порог опустил до 72</p>
+<pre>2026-12-14T13:11:05 committed offset 80, docker compose kill decision
+2026-12-14T13:11:10 killed, committed offset 82
+2026-12-14T13:13:12 after 120 s committed offset 82, docker compose up -d decision
+2026-12-14T13:14:14 decision-service and iceberg-sink at offset 150</pre>
+<pre>2026-12-14T13:11:09 decision INFO offset 80 vacancy 107267680 -> lead / офис, model 0.20 s, total 0.70 s
+2026-12-14T13:11:09 decision INFO offset 81 vacancy 107266039 -> lead / офис, model 0.11 s, total 0.61 s
+2026-12-14T13:13:17 decision INFO model laya:322m-multilingual-bf16, pause 0.5 s, group decision-service
+2026-12-14T13:13:17 decision INFO assigned vacancies[0], committed offset 82
+2026-12-14T13:13:18 decision INFO offset 82 vacancy 107262459 -> middle / не указано, model 0.28 s, total 0.79 s</pre>
 <ul>
-<li><b>получилось:</b> после рестарта Kafka отдала группе сохранённый offset 77, и сервис продолжил ровно с 77-го сообщения, а не с начала топика</li>
-<li>ответ на вакансию уходит в <code>answers</code> после паузы, а offset коммитится после ответа<br>сервис убит, когда 76-я уже закоммичена, а ответ на 77-ю ещё не отправлен, поэтому 77-я обработана один раз - уже после рестарта<br>в журнале каждый offset от 0 до 149 встречается один раз, предупреждений о повторе у приёмника нет</li>
+<li><b>получилось:</b> после рестарта Kafka отдала группе сохранённый offset 82, и сервис продолжил ровно с 82-го сообщения, а не с начала топика</li>
+<li>пока шла команда <code>kill</code>, сервис успел закончить 80-ю и 81-ю вакансии и закоммитить их, поэтому offset стал 82, а не 80</li>
+<li>сервис убит между вакансиями: 81-я уже закоммичена, ответ на 82-ю ещё не отправлен, поэтому 82-я обработана один раз - уже после рестарта<br>в журнале каждый offset от 0 до 149 встречается один раз (<code>repeated offsets 0</code>)</li>
 <li>если бы kill попал между отправкой ответа и коммитом, вакансия обработалась бы дважды, на этот случай приёмник не пишет второй ответ с тем же <code>vacancy_id</code></li>
-<li>приёмник работал всё время: последняя пачка до остановки сервиса модели - 77 строк в таблице, первая после запуска - 80</li>
+<li>приёмник работал всё время: последняя пачка до остановки сервиса модели - 82 строки в таблице, первая после запуска - 88</li>
 </ul>
+<pre>2026-12-14T13:11:09 sink INFO appended 5 rows, committed offset 82, table rows 82
+2026-12-14T13:13:21 sink INFO appended 6 rows, committed offset 88, table rows 88</pre>
 
 <h2>8. Целостность данных</h2>
 <pre>check INFO sent 150, rows in stream.vacancy_answers 150
 check INFO duplicates by vacancy_id 0, missing 0, not from batch 0
-check INFO snapshots 51
-check INFO answered 2026-12-07 15:06:52 .. 2026-12-07 15:12:44, 5.87 min, 25.4 vacancies/min
-check INFO grade: unknown 71, middle 35, senior 28, junior 12, lead 4
-check INFO work_format: гибрид 65, удалённо 36, офис 31, не указано 18
-check INFO model: regex-keywords-v1 150
+check INFO snapshots 30
+check INFO answered 2026-12-14 13:10:14 .. 2026-12-14 13:14:04, 3.83 min, 38.9 vacancies/min
+check INFO grade: middle 46, junior 44, senior 34, lead 26
+check INFO work_format: офис 77, не указано 28, гибрид 25, удалённо 20
+check INFO model: laya:322m-multilingual-bf16 150
 check INFO exported results/answers.csv</pre>
 <ul>
 <li>в таблице ровно 150 строк - столько, сколько отправили</li>
 <li>дублей по <code>vacancy_id</code> нет, пропусков нет, чужих вакансий нет</li>
-<li>51 снапшот - по одному на пачку приёмника<br>для потока это нормально, но в долгой работе снапшоты и мелкие файлы надо периодически сжимать (expire snapshots, rewrite data files)</li>
+<li>30 снапшотов - по одному на пачку приёмника<br>для потока это нормально, но в долгой работе снапшоты и мелкие файлы надо периодически сжимать (expire snapshots, rewrite data files)</li>
 <li>таблица выгружена в <code>results/answers.csv</code></li>
 </ul>
 
 <h2>9. Разбор ошибок</h2>
 <table>
 <tr><th>что случилось</th><th>причина</th><th>что сделал</th></tr>
-<tr><td>Ollama и модель не скачались</td><td>около 100 КБ/с до Docker Hub, слой образа 3.3 ГБ</td><td>вариант на регулярках по карточке, см. раздел 1</td></tr>
-<tr><td>первый прогон: скрипт не видел offset группы и не останавливал сервис</td><td>Git Bash на Windows превращает <code>/opt/kafka/bin/...</code> в путь Windows, и <code>docker compose exec</code> не находит утилиту</td><td><code>MSYS_NO_PATHCONV=1</code> в скриптах</td></tr>
-<tr><td>второй прогон оборвался на перезапуске сервиса</td><td>Docker Desktop перезапустился посреди прогона, <code>docker compose up</code> не смог подключиться к движку</td><td>прогон с нуля, в отчёте только третий, полный</td></tr>
+<tr><td>Ollama и d3 не скачались за день</td><td>50-650 КБ/с до Docker Hub и реестра Ollama</td><td>Laya 0.3B (658 МБ) и нативная Ollama для Windows, качались в фоне с докачкой. Пока качалось, собрал и прогнал вариант на ключевых словах, он остался как сравнение</td></tr>
+<tr><td>Laya не отвечала на <code>/api/generate</code> и <code>/api/embed</code></td><td>это decision model без генератора текста</td><td>вопросы через <code>/v1/systemone</code>, как в описании модели</td></tr>
+<tr><td>первый прогон с моделью: сервис остановлен на 87-й вакансии вместо 70-80</td><td>с моделью сервис быстрее, а скрипт видит offset с задержкой в пару секунд</td><td>порог 72, во втором прогоне остановка на 80-82, в отчёте второй прогон</td></tr>
+<tr><td>скрипт не видел offset группы и не останавливал сервис</td><td>Git Bash на Windows превращает <code>/opt/kafka/bin/...</code> в путь Windows, и <code>docker compose exec</code> не находит утилиту</td><td><code>MSYS_NO_PATHCONV=1</code> в скриптах</td></tr>
 <tr><td>время в журналах скрипта расходилось с сервисами на 3 часа</td><td>в Git Bash нет базы часовых поясов, <code>TZ=Europe/Moscow</code> молча давал UTC</td><td><code>TZ=MSK-3</code>, смещение задано явно</td></tr>
-<tr><td>предупреждение <code>Coordinator load in progress</code> при старте сервиса модели</td><td>продюсер ответов просит идентификатор для идемпотентности, пока брокер ещё поднимает служебные топики</td><td>клиент повторяет запрос сам, на результат не влияет</td></tr>
-<tr><td>ложные senior и lead из описаний</td><td>«ведущих компаний», «работа с тимлидом»</td><td>строгие слова в описании, см. раздел 5</td></tr>
-<tr><td>«не удалённый формат» давал гибрид</td><td>слово есть, удалёнки нет</td><td>вырезаем отрицания перед поиском</td></tr>
+<tr><td>грейд по кускам съезжал к junior</td><td>кусок без требований к опыту голосует за «младший» вариант</td><td>грейд по всему описанию, формат по кускам, см. раздел 5</td></tr>
 </table>
 
 </body>
