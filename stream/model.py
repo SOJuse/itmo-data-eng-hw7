@@ -91,3 +91,18 @@ def decide(client: httpx.Client, name: str, description: str, chunk_chars: int |
     """chunk_chars=None - всё описание одним запросом, для сравнения «до и после» нарезки"""
     pieces = [description] if chunk_chars is None else chunks(description, chunk_chars)
     return combine([ask(client, name, piece) for piece in pieces])
+
+
+def decide_mixed(client: httpx.Client, name: str, description: str) -> dict:
+    """Грейд по всему описанию, формат по кускам - так лучше всего в эксперименте этапа 2
+
+    Нарезка помогает формату, который часто стоит в конце, а грейду мешает: кусок без требований
+    к опыту тянет ответ к junior
+    """
+    whole = decide(client, name, description, None)
+    parts = decide(client, name, description)
+    return whole | {
+        "work_format": parts["work_format"],
+        "format_confidence": parts["format_confidence"],
+        "chunks": parts["chunks"],
+    }

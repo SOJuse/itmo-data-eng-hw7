@@ -63,7 +63,7 @@ def main() -> None:
         if USE_REGEX:
             result = regex_model.decide(vacancy["name"], vacancy["description"])
         else:
-            result = model.decide(client, vacancy["name"], vacancy["description"])
+            result = model.decide_mixed(client, vacancy["name"], vacancy["description"])
         model_s = time.monotonic() - started
         time.sleep(PAUSE_S)
         answer = {"vacancy_id": vacancy["vacancy_id"], "model": MODEL_NAME, "answered_at": now_iso(), **result}
