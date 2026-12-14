@@ -6,7 +6,8 @@ set -euo pipefail
 export MSYS_NO_PATHCONV=1
 cd "$(dirname "$0")/.."
 mkdir -p logs results
-KILL_AT="${KILL_AT:-75}"
+# offset проверяется через docker exec раз в пару секунд, сервис успевает ещё на несколько вакансий
+KILL_AT="${KILL_AT:-72}"
 STOPPED_S="${STOPPED_S:-120}"
 ts() { TZ=MSK-3 date +%Y-%m-%dT%H:%M:%S; }
 offset() {
