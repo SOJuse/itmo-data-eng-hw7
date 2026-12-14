@@ -21,8 +21,9 @@ log = setup_logging("decision")
 
 USE_REGEX = MODEL == "regex"
 MODEL_NAME = "regex-keywords-v1" if USE_REGEX else MODEL
-# у регулярок ответ мгновенный, пауза по карточке нужна, чтобы был виден лаг и было что прервать
-PAUSE_S = float(os.environ.get("PAUSE_S", "1.5")) if USE_REGEX else 0.0
+# модель на видеокарте отвечает за ~0.1 с, весь батч проскочил бы за 15 с: без паузы не увидеть лаг
+# и не остановить сервис на 70-80-й вакансии. Чистое время модели пишется в журнал отдельно
+PAUSE_S = float(os.environ.get("PAUSE_S", "0.5"))
 
 
 def main() -> None:
@@ -61,9 +62,10 @@ def main() -> None:
         started = time.monotonic()
         if USE_REGEX:
             result = regex_model.decide(vacancy["name"], vacancy["description"])
-            time.sleep(PAUSE_S)
         else:
             result = model.decide(client, vacancy["name"], vacancy["description"])
+        model_s = time.monotonic() - started
+        time.sleep(PAUSE_S)
         answer = {"vacancy_id": vacancy["vacancy_id"], "model": MODEL_NAME, "answered_at": now_iso(), **result}
         answer = validate(answer, ANSWER_SCHEMA)
         producer.produce(TOPIC_ANSWERS, key=str(answer["vacancy_id"]),
@@ -72,9 +74,9 @@ def main() -> None:
             raise RuntimeError(f"брокер не подтвердил ответ на {answer['vacancy_id']}, offset не коммитим")
         consumer.commit(message=msg, asynchronous=False)
         log.info(
-            "offset %d vacancy %d -> %s / %s, %.2f s",
+            "offset %d vacancy %d -> %s / %s, model %.2f s, total %.2f s",
             msg.offset(), answer["vacancy_id"], answer["grade"], answer["work_format"],
-            time.monotonic() - started,
+            model_s, time.monotonic() - started,
         )
     consumer.close()
     log.info("stopped")

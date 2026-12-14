@@ -4,7 +4,10 @@ x-app: &app
   working_dir: /app
   environment:
     KAFKA_BOOTSTRAP: kafka:9092
-    PAUSE_S: ${PAUSE_S:-1.5}
+    PAUSE_S: ${PAUSE_S:-0.5}
+    MODEL: ${MODEL:-laya:322m-multilingual-bf16}
+    # Ollama запущена на самой машине, с видеокартой, контейнеры ходят к ней через хост
+    OLLAMA_URL: ${OLLAMA_URL:-http://host.docker.internal:11434}
     WAREHOUSE: /work/warehouse
   volumes:
     - ./stream:/app/stream:ro
