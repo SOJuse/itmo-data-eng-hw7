@@ -2,11 +2,12 @@
 
 py report/build.py report/DZ7_Larkin.html
 """
+import os
 import subprocess
 import sys
 from pathlib import Path
 
-EDGE = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
+EDGE = os.environ.get("EDGE", r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe")
 
 
 def main():
