@@ -1,0 +1,8 @@
+2026-12-14T13:14:22 check INFO sent 150, rows in stream.vacancy_answers 150
+2026-12-14T13:14:22 check INFO duplicates by vacancy_id 0, missing 0, not from batch 0
+2026-12-14T13:14:22 check INFO snapshots 30
+2026-12-14T13:14:22 check INFO answered 2026-12-14 13:10:14 .. 2026-12-14 13:14:04, 3.83 min, 38.9 vacancies/min
+2026-12-14T13:14:22 check INFO grade: middle 46, junior 44, senior 34, lead 26
+2026-12-14T13:14:22 check INFO work_format: офис 77, не указано 28, гибрид 25, удалённо 20
+2026-12-14T13:14:22 check INFO model: laya:322m-multilingual-bf16 150
+2026-12-14T13:14:22 check INFO exported results/answers.csv

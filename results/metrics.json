@@ -1,0 +1,17 @@
+{
+  "processed": 150,
+  "service_starts": 2,
+  "per_minute_with_stop": 38.9,
+  "per_minute_without_stop": 87.9,
+  "lag": {
+    "decision-service": {
+      "max": 135,
+      "last": 0
+    },
+    "iceberg-sink": {
+      "max": 4,
+      "last": 0
+    }
+  },
+  "kafka_minus_iceberg_max": 139
+}

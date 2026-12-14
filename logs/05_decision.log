@@ -1,0 +1,156 @@
+2026-12-14T13:10:10 decision INFO model laya:322m-multilingual-bf16, pause 0.5 s, group decision-service
+%4|1797243011.138|GETPID|rdkafka#producer-2| [thrd:main]: Failed to acquire idempotence PID from broker kafka:9092/1: Broker: Coordinator load in progress: retrying
+2026-12-14T13:10:13 decision INFO assigned vacancies[0], committed offset -1001
+2026-12-14T13:10:14 decision INFO offset 0 vacancy 107276744 -> junior / офис, model 0.42 s, total 0.95 s
+2026-12-14T13:10:15 decision INFO offset 1 vacancy 107154287 -> middle / офис, model 0.13 s, total 0.64 s
+2026-12-14T13:10:16 decision INFO offset 2 vacancy 107153187 -> middle / удалённо, model 0.12 s, total 0.63 s
+2026-12-14T13:10:16 decision INFO offset 3 vacancy 107152652 -> lead / удалённо, model 0.17 s, total 0.67 s
+2026-12-14T13:10:17 decision INFO offset 4 vacancy 107151712 -> junior / удалённо, model 0.11 s, total 0.61 s
+2026-12-14T13:10:17 decision INFO offset 5 vacancy 107148490 -> senior / не указано, model 0.11 s, total 0.61 s
+2026-12-14T13:10:18 decision INFO offset 6 vacancy 107148224 -> senior / офис, model 0.15 s, total 0.66 s
+2026-12-14T13:10:19 decision INFO offset 7 vacancy 107143320 -> middle / гибрид, model 0.14 s, total 0.64 s
+2026-12-14T13:10:19 decision INFO offset 8 vacancy 107139150 -> senior / офис, model 0.17 s, total 0.67 s
+2026-12-14T13:10:20 decision INFO offset 9 vacancy 107138047 -> junior / офис, model 0.09 s, total 0.59 s
+2026-12-14T13:10:21 decision INFO offset 10 vacancy 107132830 -> middle / офис, model 0.25 s, total 0.76 s
+2026-12-14T13:10:21 decision INFO offset 11 vacancy 107131674 -> lead / не указано, model 0.16 s, total 0.67 s
+2026-12-14T13:10:22 decision INFO offset 12 vacancy 107123050 -> junior / офис, model 0.12 s, total 0.62 s
+2026-12-14T13:10:23 decision INFO offset 13 vacancy 107122635 -> junior / офис, model 0.23 s, total 0.73 s
+2026-12-14T13:10:24 decision INFO offset 14 vacancy 107118902 -> senior / офис, model 0.21 s, total 0.72 s
+2026-12-14T13:10:24 decision INFO offset 15 vacancy 106935856 -> junior / офис, model 0.45 s, total 0.95 s
+2026-12-14T13:10:25 decision INFO offset 16 vacancy 106835242 -> senior / офис, model 0.10 s, total 0.61 s
+2026-12-14T13:10:26 decision INFO offset 17 vacancy 106818427 -> senior / офис, model 0.22 s, total 0.73 s
+2026-12-14T13:10:27 decision INFO offset 18 vacancy 106817546 -> junior / не указано, model 0.23 s, total 0.74 s
+2026-12-14T13:10:27 decision INFO offset 19 vacancy 106760152 -> junior / офис, model 0.07 s, total 0.57 s
+2026-12-14T13:10:28 decision INFO offset 20 vacancy 106672892 -> middle / офис, model 0.15 s, total 0.66 s
+2026-12-14T13:10:28 decision INFO offset 21 vacancy 106669367 -> junior / офис, model 0.08 s, total 0.58 s
+2026-12-14T13:10:29 decision INFO offset 22 vacancy 106664973 -> senior / офис, model 0.14 s, total 0.65 s
+2026-12-14T13:10:30 decision INFO offset 23 vacancy 106658739 -> lead / офис, model 0.25 s, total 0.76 s
+2026-12-14T13:10:31 decision INFO offset 24 vacancy 106657939 -> lead / офис, model 0.25 s, total 0.76 s
+2026-12-14T13:10:31 decision INFO offset 25 vacancy 106654769 -> middle / офис, model 0.11 s, total 0.61 s
+2026-12-14T13:10:32 decision INFO offset 26 vacancy 106652592 -> middle / офис, model 0.12 s, total 0.63 s
+2026-12-14T13:10:32 decision INFO offset 27 vacancy 106649818 -> junior / офис, model 0.22 s, total 0.72 s
+2026-12-14T13:10:33 decision INFO offset 28 vacancy 106648975 -> middle / удалённо, model 0.13 s, total 0.63 s
+2026-12-14T13:10:34 decision INFO offset 29 vacancy 106647901 -> middle / не указано, model 0.12 s, total 0.62 s
+2026-12-14T13:10:34 decision INFO offset 30 vacancy 106643539 -> senior / офис, model 0.12 s, total 0.62 s
+2026-12-14T13:10:35 decision INFO offset 31 vacancy 106632613 -> lead / офис, model 0.11 s, total 0.61 s
+2026-12-14T13:10:36 decision INFO offset 32 vacancy 106622657 -> middle / гибрид, model 0.27 s, total 0.78 s
+2026-12-14T13:10:36 decision INFO offset 33 vacancy 106618386 -> lead / офис, model 0.14 s, total 0.65 s
+2026-12-14T13:10:37 decision INFO offset 34 vacancy 106611222 -> junior / не указано, model 0.31 s, total 0.82 s
+2026-12-14T13:10:38 decision INFO offset 35 vacancy 106608849 -> middle / удалённо, model 0.18 s, total 0.68 s
+2026-12-14T13:10:38 decision INFO offset 36 vacancy 106579956 -> junior / офис, model 0.08 s, total 0.58 s
+2026-12-14T13:10:39 decision INFO offset 37 vacancy 106578781 -> senior / офис, model 0.13 s, total 0.64 s
+2026-12-14T13:10:40 decision INFO offset 38 vacancy 106574977 -> junior / офис, model 0.08 s, total 0.59 s
+2026-12-14T13:10:40 decision INFO offset 39 vacancy 106574093 -> senior / офис, model 0.14 s, total 0.65 s
+2026-12-14T13:10:41 decision INFO offset 40 vacancy 106560110 -> middle / удалённо, model 0.16 s, total 0.67 s
+2026-12-14T13:10:42 decision INFO offset 41 vacancy 106556081 -> junior / гибрид, model 0.27 s, total 0.78 s
+2026-12-14T13:10:42 decision INFO offset 42 vacancy 106548651 -> junior / не указано, model 0.17 s, total 0.67 s
+2026-12-14T13:10:43 decision INFO offset 43 vacancy 106537691 -> middle / гибрид, model 0.30 s, total 0.80 s
+2026-12-14T13:10:44 decision INFO offset 44 vacancy 106413851 -> middle / удалённо, model 0.23 s, total 0.74 s
+2026-12-14T13:10:45 decision INFO offset 45 vacancy 106403029 -> middle / офис, model 0.17 s, total 0.68 s
+2026-12-14T13:10:45 decision INFO offset 46 vacancy 106402032 -> middle / офис, model 0.10 s, total 0.61 s
+2026-12-14T13:10:46 decision INFO offset 47 vacancy 106396217 -> junior / не указано, model 0.13 s, total 0.63 s
+2026-12-14T13:10:47 decision INFO offset 48 vacancy 106389706 -> middle / офис, model 0.15 s, total 0.66 s
+2026-12-14T13:10:47 decision INFO offset 49 vacancy 106376914 -> junior / офис, model 0.11 s, total 0.61 s
+2026-12-14T13:10:48 decision INFO offset 50 vacancy 106376451 -> junior / удалённо, model 0.25 s, total 0.75 s
+2026-12-14T13:10:49 decision INFO offset 51 vacancy 106367321 -> middle / не указано, model 0.18 s, total 0.68 s
+2026-12-14T13:10:49 decision INFO offset 52 vacancy 106364281 -> junior / гибрид, model 0.20 s, total 0.70 s
+2026-12-14T13:10:50 decision INFO offset 53 vacancy 106363288 -> junior / гибрид, model 0.22 s, total 0.72 s
+2026-12-14T13:10:51 decision INFO offset 54 vacancy 106139717 -> middle / не указано, model 0.12 s, total 0.62 s
+2026-12-14T13:10:51 decision INFO offset 55 vacancy 106139445 -> middle / не указано, model 0.23 s, total 0.73 s
+2026-12-14T13:10:52 decision INFO offset 56 vacancy 106136078 -> middle / гибрид, model 0.14 s, total 0.65 s
+2026-12-14T13:10:53 decision INFO offset 57 vacancy 106134585 -> junior / офис, model 0.16 s, total 0.66 s
+2026-12-14T13:10:53 decision INFO offset 58 vacancy 106133280 -> lead / не указано, model 0.16 s, total 0.66 s
+2026-12-14T13:10:54 decision INFO offset 59 vacancy 106109691 -> middle / не указано, model 0.08 s, total 0.58 s
+2026-12-14T13:10:55 decision INFO offset 60 vacancy 106089701 -> middle / гибрид, model 0.32 s, total 0.83 s
+2026-12-14T13:10:55 decision INFO offset 61 vacancy 105915886 -> junior / не указано, model 0.08 s, total 0.58 s
+2026-12-14T13:10:56 decision INFO offset 62 vacancy 105875136 -> middle / офис, model 0.14 s, total 0.64 s
+2026-12-14T13:10:57 decision INFO offset 63 vacancy 105872818 -> middle / удалённо, model 0.14 s, total 0.65 s
+2026-12-14T13:10:57 decision INFO offset 64 vacancy 105826712 -> middle / офис, model 0.17 s, total 0.67 s
+2026-12-14T13:10:58 decision INFO offset 65 vacancy 105826607 -> middle / не указано, model 0.17 s, total 0.67 s
+2026-12-14T13:10:59 decision INFO offset 66 vacancy 105674721 -> middle / офис, model 0.28 s, total 0.78 s
+2026-12-14T13:10:59 decision INFO offset 67 vacancy 105451008 -> senior / не указано, model 0.17 s, total 0.67 s
+2026-12-14T13:11:00 decision INFO offset 68 vacancy 104846739 -> junior / гибрид, model 0.22 s, total 0.73 s
+2026-12-14T13:11:01 decision INFO offset 69 vacancy 104017205 -> senior / гибрид, model 0.22 s, total 0.73 s
+2026-12-14T13:11:02 decision INFO offset 70 vacancy 103958856 -> junior / офис, model 0.12 s, total 0.63 s
+2026-12-14T13:11:02 decision INFO offset 71 vacancy 102127449 -> lead / удалённо, model 0.11 s, total 0.61 s
+2026-12-14T13:11:03 decision INFO offset 72 vacancy 102031303 -> senior / офис, model 0.30 s, total 0.80 s
+2026-12-14T13:11:04 decision INFO offset 73 vacancy 101351613 -> junior / гибрид, model 0.26 s, total 0.77 s
+2026-12-14T13:11:04 decision INFO offset 74 vacancy 100597022 -> lead / гибрид, model 0.17 s, total 0.68 s
+2026-12-14T13:11:05 decision INFO offset 75 vacancy 94929769 -> middle / офис, model 0.21 s, total 0.71 s
+2026-12-14T13:11:06 decision INFO offset 76 vacancy 91332710 -> senior / офис, model 0.27 s, total 0.77 s
+2026-12-14T13:11:07 decision INFO offset 77 vacancy 85987377 -> middle / офис, model 0.12 s, total 0.62 s
+2026-12-14T13:11:07 decision INFO offset 78 vacancy 107271744 -> middle / офис, model 0.16 s, total 0.67 s
+2026-12-14T13:11:08 decision INFO offset 79 vacancy 107268781 -> junior / удалённо, model 0.25 s, total 0.76 s
+2026-12-14T13:11:09 decision INFO offset 80 vacancy 107267680 -> lead / офис, model 0.20 s, total 0.70 s
+2026-12-14T13:11:09 decision INFO offset 81 vacancy 107266039 -> lead / офис, model 0.11 s, total 0.61 s
+2026-12-14T13:13:17 decision INFO model laya:322m-multilingual-bf16, pause 0.5 s, group decision-service
+2026-12-14T13:13:17 decision INFO assigned vacancies[0], committed offset 82
+2026-12-14T13:13:18 decision INFO offset 82 vacancy 107262459 -> middle / не указано, model 0.28 s, total 0.79 s
+2026-12-14T13:13:18 decision INFO offset 83 vacancy 107262282 -> lead / офис, model 0.12 s, total 0.63 s
+2026-12-14T13:13:19 decision INFO offset 84 vacancy 107262063 -> junior / офис, model 0.17 s, total 0.68 s
+2026-12-14T13:13:20 decision INFO offset 85 vacancy 107257797 -> junior / офис, model 0.14 s, total 0.64 s
+2026-12-14T13:13:20 decision INFO offset 86 vacancy 107249470 -> lead / офис, model 0.12 s, total 0.62 s
+2026-12-14T13:13:21 decision INFO offset 87 vacancy 107249438 -> senior / офис, model 0.23 s, total 0.74 s
+2026-12-14T13:13:22 decision INFO offset 88 vacancy 107246701 -> lead / гибрид, model 0.21 s, total 0.71 s
+2026-12-14T13:13:22 decision INFO offset 89 vacancy 107244893 -> junior / офис, model 0.18 s, total 0.69 s
+2026-12-14T13:13:23 decision INFO offset 90 vacancy 107244860 -> senior / офис, model 0.15 s, total 0.65 s
+2026-12-14T13:13:24 decision INFO offset 91 vacancy 107244776 -> lead / удалённо, model 0.22 s, total 0.72 s
+2026-12-14T13:13:25 decision INFO offset 92 vacancy 107243161 -> lead / удалённо, model 0.16 s, total 0.66 s
+2026-12-14T13:13:25 decision INFO offset 93 vacancy 107241657 -> junior / гибрид, model 0.12 s, total 0.62 s
+2026-12-14T13:13:26 decision INFO offset 94 vacancy 107239367 -> senior / офис, model 0.24 s, total 0.75 s
+2026-12-14T13:13:27 decision INFO offset 95 vacancy 107238040 -> junior / офис, model 0.13 s, total 0.64 s
+2026-12-14T13:13:27 decision INFO offset 96 vacancy 107237827 -> senior / офис, model 0.13 s, total 0.64 s
+2026-12-14T13:13:28 decision INFO offset 97 vacancy 107236747 -> junior / офис, model 0.27 s, total 0.77 s
+2026-12-14T13:13:29 decision INFO offset 98 vacancy 107232849 -> middle / офис, model 0.22 s, total 0.72 s
+2026-12-14T13:13:29 decision INFO offset 99 vacancy 107232241 -> middle / гибрид, model 0.20 s, total 0.70 s
+2026-12-14T13:13:30 decision INFO offset 100 vacancy 107221151 -> senior / офис, model 0.17 s, total 0.68 s
+2026-12-14T13:13:31 decision INFO offset 101 vacancy 107090034 -> senior / гибрид, model 0.14 s, total 0.64 s
+2026-12-14T13:13:31 decision INFO offset 102 vacancy 107076437 -> lead / удалённо, model 0.24 s, total 0.74 s
+2026-12-14T13:13:32 decision INFO offset 103 vacancy 107054041 -> senior / офис, model 0.14 s, total 0.64 s
+2026-12-14T13:13:33 decision INFO offset 104 vacancy 107049714 -> senior / удалённо, model 0.16 s, total 0.66 s
+2026-12-14T13:13:34 decision INFO offset 105 vacancy 107049595 -> junior / гибрид, model 0.26 s, total 0.77 s
+2026-12-14T13:13:34 decision INFO offset 106 vacancy 107028340 -> lead / удалённо, model 0.16 s, total 0.67 s
+2026-12-14T13:13:35 decision INFO offset 107 vacancy 106932464 -> senior / гибрид, model 0.13 s, total 0.63 s
+2026-12-14T13:13:36 decision INFO offset 108 vacancy 106802980 -> senior / не указано, model 0.19 s, total 0.69 s
+2026-12-14T13:13:36 decision INFO offset 109 vacancy 106776809 -> junior / не указано, model 0.13 s, total 0.63 s
+2026-12-14T13:13:37 decision INFO offset 110 vacancy 106769388 -> senior / офис, model 0.25 s, total 0.76 s
+2026-12-14T13:13:38 decision INFO offset 111 vacancy 106764677 -> senior / офис, model 0.28 s, total 0.79 s
+2026-12-14T13:13:38 decision INFO offset 112 vacancy 106740496 -> senior / не указано, model 0.10 s, total 0.60 s
+2026-12-14T13:13:39 decision INFO offset 113 vacancy 106740090 -> senior / не указано, model 0.13 s, total 0.64 s
+2026-12-14T13:13:40 decision INFO offset 114 vacancy 106640744 -> senior / офис, model 0.09 s, total 0.60 s
+2026-12-14T13:13:40 decision INFO offset 115 vacancy 106491917 -> middle / удалённо, model 0.26 s, total 0.77 s
+2026-12-14T13:13:41 decision INFO offset 116 vacancy 106353752 -> lead / офис, model 0.09 s, total 0.59 s
+2026-12-14T13:13:42 decision INFO offset 117 vacancy 106352348 -> senior / удалённо, model 0.13 s, total 0.64 s
+2026-12-14T13:13:42 decision INFO offset 118 vacancy 106347995 -> lead / гибрид, model 0.31 s, total 0.82 s
+2026-12-14T13:13:43 decision INFO offset 119 vacancy 106331959 -> junior / гибрид, model 0.15 s, total 0.66 s
+2026-12-14T13:13:44 decision INFO offset 120 vacancy 106331605 -> junior / офис, model 0.16 s, total 0.67 s
+2026-12-14T13:13:44 decision INFO offset 121 vacancy 106326911 -> middle / гибрид, model 0.11 s, total 0.62 s
+2026-12-14T13:13:45 decision INFO offset 122 vacancy 106325046 -> middle / не указано, model 0.08 s, total 0.59 s
+2026-12-14T13:13:45 decision INFO offset 123 vacancy 106299750 -> junior / офис, model 0.10 s, total 0.60 s
+2026-12-14T13:13:46 decision INFO offset 124 vacancy 106235406 -> middle / офис, model 0.15 s, total 0.66 s
+2026-12-14T13:13:47 decision INFO offset 125 vacancy 106053715 -> senior / офис, model 0.38 s, total 0.88 s
+2026-12-14T13:13:48 decision INFO offset 126 vacancy 106050340 -> lead / удалённо, model 0.22 s, total 0.72 s
+2026-12-14T13:13:48 decision INFO offset 127 vacancy 106037815 -> senior / не указано, model 0.15 s, total 0.66 s
+2026-12-14T13:13:49 decision INFO offset 128 vacancy 106034318 -> junior / гибрид, model 0.17 s, total 0.67 s
+2026-12-14T13:13:50 decision INFO offset 129 vacancy 106032413 -> middle / офис, model 0.21 s, total 0.72 s
+2026-12-14T13:13:51 decision INFO offset 130 vacancy 105784620 -> senior / офис, model 0.27 s, total 0.77 s
+2026-12-14T13:13:51 decision INFO offset 131 vacancy 105770622 -> lead / офис, model 0.18 s, total 0.68 s
+2026-12-14T13:13:52 decision INFO offset 132 vacancy 105747065 -> middle / не указано, model 0.13 s, total 0.63 s
+2026-12-14T13:13:53 decision INFO offset 133 vacancy 105109944 -> junior / гибрид, model 0.18 s, total 0.68 s
+2026-12-14T13:13:53 decision INFO offset 134 vacancy 104055531 -> middle / офис, model 0.34 s, total 0.84 s
+2026-12-14T13:13:54 decision INFO offset 135 vacancy 103892194 -> lead / офис, model 0.19 s, total 0.69 s
+2026-12-14T13:13:55 decision INFO offset 136 vacancy 103890025 -> lead / офис, model 0.17 s, total 0.68 s
+2026-12-14T13:13:55 decision INFO offset 137 vacancy 102784663 -> junior / офис, model 0.08 s, total 0.59 s
+2026-12-14T13:13:56 decision INFO offset 138 vacancy 102412543 -> middle / офис, model 0.21 s, total 0.71 s
+2026-12-14T13:13:57 decision INFO offset 139 vacancy 100717231 -> middle / гибрид, model 0.28 s, total 0.78 s
+2026-12-14T13:13:57 decision INFO offset 140 vacancy 99559222 -> lead / гибрид, model 0.10 s, total 0.60 s
+2026-12-14T13:13:58 decision INFO offset 141 vacancy 93680078 -> middle / офис, model 0.16 s, total 0.66 s
+2026-12-14T13:13:59 decision INFO offset 142 vacancy 89514991 -> middle / не указано, model 0.28 s, total 0.79 s
+2026-12-14T13:14:00 decision INFO offset 143 vacancy 107218748 -> junior / офис, model 0.21 s, total 0.72 s
+2026-12-14T13:14:00 decision INFO offset 144 vacancy 107218659 -> junior / не указано, model 0.19 s, total 0.69 s
+2026-12-14T13:14:01 decision INFO offset 145 vacancy 107217538 -> middle / не указано, model 0.21 s, total 0.72 s
+2026-12-14T13:14:02 decision INFO offset 146 vacancy 107216877 -> senior / не указано, model 0.22 s, total 0.72 s
+2026-12-14T13:14:02 decision INFO offset 147 vacancy 107216867 -> lead / офис, model 0.14 s, total 0.64 s
+2026-12-14T13:14:03 decision INFO offset 148 vacancy 107216455 -> junior / не указано, model 0.17 s, total 0.67 s
+2026-12-14T13:14:04 decision INFO offset 149 vacancy 107213656 -> junior / удалённо, model 0.31 s, total 0.81 s
+2026-12-14T13:14:15 decision INFO stopped

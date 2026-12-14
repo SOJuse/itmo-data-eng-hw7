@@ -1,0 +1,9 @@
+2026-12-14T13:14:24 metrics INFO processed 150 messages, offsets 0..149, repeated offsets 0
+2026-12-14T13:14:24 metrics INFO service starts 2, segments [82, 68]
+2026-12-14T13:14:24 metrics INFO wall time 230 s, 38.9 vacancies/min including the stop
+2026-12-14T13:14:24 metrics INFO working time 101 s, 87.9 vacancies/min without the stop
+2026-12-14T13:14:24 metrics INFO decision-service lag: 22 samples, max 135, mean 65.9, last 0
+2026-12-14T13:14:24 metrics INFO iceberg-sink lag: 22 samples, max 4, mean 0.8, last 0
+2026-12-14T13:14:24 metrics INFO sink appends 30, rows per append max 6
+2026-12-14T13:14:24 metrics INFO kafka minus iceberg: max 139 at 2026-12-14T13:10:21, 0 at the end
+2026-12-14T13:14:24 metrics INFO written results/metrics.json

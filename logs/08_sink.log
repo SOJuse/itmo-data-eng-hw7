@@ -1,0 +1,32 @@
+2026-12-14T13:10:14 sink INFO table ('stream', 'vacancy_answers') has 0 rows on start
+2026-12-14T13:10:18 sink INFO appended 6 rows, committed offset 6, table rows 6
+2026-12-14T13:10:21 sink INFO appended 5 rows, committed offset 11, table rows 11
+2026-12-14T13:10:25 sink INFO appended 5 rows, committed offset 16, table rows 16
+2026-12-14T13:10:28 sink INFO appended 5 rows, committed offset 21, table rows 21
+2026-12-14T13:10:31 sink INFO appended 5 rows, committed offset 26, table rows 26
+2026-12-14T13:10:34 sink INFO appended 5 rows, committed offset 31, table rows 31
+2026-12-14T13:10:38 sink INFO appended 5 rows, committed offset 36, table rows 36
+2026-12-14T13:10:42 sink INFO appended 6 rows, committed offset 42, table rows 42
+2026-12-14T13:10:45 sink INFO appended 5 rows, committed offset 47, table rows 47
+2026-12-14T13:10:49 sink INFO appended 5 rows, committed offset 52, table rows 52
+2026-12-14T13:10:52 sink INFO appended 5 rows, committed offset 57, table rows 57
+2026-12-14T13:10:56 sink INFO appended 5 rows, committed offset 62, table rows 62
+2026-12-14T13:10:59 sink INFO appended 5 rows, committed offset 67, table rows 67
+2026-12-14T13:11:02 sink INFO appended 5 rows, committed offset 72, table rows 72
+2026-12-14T13:11:06 sink INFO appended 5 rows, committed offset 77, table rows 77
+2026-12-14T13:11:09 sink INFO appended 5 rows, committed offset 82, table rows 82
+2026-12-14T13:13:21 sink INFO appended 6 rows, committed offset 88, table rows 88
+2026-12-14T13:13:25 sink INFO appended 5 rows, committed offset 93, table rows 93
+2026-12-14T13:13:28 sink INFO appended 5 rows, committed offset 98, table rows 98
+2026-12-14T13:13:32 sink INFO appended 5 rows, committed offset 103, table rows 103
+2026-12-14T13:13:35 sink INFO appended 5 rows, committed offset 108, table rows 108
+2026-12-14T13:13:38 sink INFO appended 5 rows, committed offset 113, table rows 113
+2026-12-14T13:13:42 sink INFO appended 5 rows, committed offset 118, table rows 118
+2026-12-14T13:13:45 sink INFO appended 5 rows, committed offset 123, table rows 123
+2026-12-14T13:13:49 sink INFO appended 5 rows, committed offset 128, table rows 128
+2026-12-14T13:13:52 sink INFO appended 5 rows, committed offset 133, table rows 133
+2026-12-14T13:13:55 sink INFO appended 5 rows, committed offset 138, table rows 138
+2026-12-14T13:13:59 sink INFO appended 5 rows, committed offset 143, table rows 143
+2026-12-14T13:14:03 sink INFO appended 5 rows, committed offset 148, table rows 148
+2026-12-14T13:14:06 sink INFO appended 2 rows, committed offset 150, table rows 150
+2026-12-14T13:14:15 sink INFO stopped

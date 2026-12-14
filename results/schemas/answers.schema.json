@@ -38,6 +38,15 @@
       "type": "string",
       "format": "date-time"
     },
+    "grade_confidence": {
+      "type": "number"
+    },
+    "format_confidence": {
+      "type": "number"
+    },
+    "chunks": {
+      "type": "integer"
+    },
     "grade_evidence": {
       "type": "string"
     },
